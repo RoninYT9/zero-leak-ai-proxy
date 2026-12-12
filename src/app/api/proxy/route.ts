@@ -1,5 +1,8 @@
+import dns from 'node:dns';
 import { GoogleGenAI } from '@google/genai';
 import { NextResponse } from 'next/server';
+
+dns.setDefaultResultOrder('ipv4first');
 
 const SYSTEM_INSTRUCTION = `You are a helpful, precise AI assistant operating behind a privacy-preserving redaction firewall.
 The user's prompt contains privacy placeholders formatted strictly in square brackets, such as [EMAIL_1], [PERSON_1], [KEY_1], [CARD_1], [SSN_1], [PAN_1], or [PHONE_1].
@@ -76,6 +79,9 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     return NextResponse.json({ sanitizedResponse });
   } catch (error) {
+    const cause = error instanceof Error ? error.cause : undefined;
+    console.error('[proxy] Gemini request failed:', error, cause);
+
     const message =
       error instanceof Error && error.message
         ? error.message

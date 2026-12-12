@@ -19,6 +19,7 @@ import RehydratedPanel, {
   type ResponseViewMode,
 } from "@/components/RehydratedPanel";
 import LiquidButton, { GlassFilter } from "@/components/LiquidButton";
+import NeonFlowBackground from "@/components/NeonFlowBackground";
 
 function stripLeadingEmoji(label: string): string {
   return label.replace(/^[^\p{L}\p{N}]+/u, "").trim();
@@ -218,6 +219,9 @@ export default function GlassBox() {
           <rect width="100%" height="100%" filter="url(#film-grain)" />
         </svg>
       </div>
+
+      {/* Interactive 2D Canvas Neon Ribbons */}
+      <NeonFlowBackground />
 
       {/* Foreground Liquid Glass Workbench */}
       <div className="relative z-10 flex flex-col flex-1 min-h-0 p-4 lg:p-6 gap-4 max-w-[1720px] w-full mx-auto">
