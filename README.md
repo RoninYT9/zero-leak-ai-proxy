@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # Zero-Leak AI Proxy
 
@@ -14,7 +14,7 @@
 
 </div>
 
-![Zero-Leak AI Proxy — Re-hydrated Glass Box](./docs/screenshots/1.jpg)
+![Zero-Leak AI Proxy — Re-hydrated Glass Box](./docs/screenshots/1.png)
 
 ---
 
@@ -67,13 +67,13 @@ Server-side PII redaction still leaks sensitive data: raw API keys, customer ema
 
 ### 1. Verify It Yourself in DevTools
 
-![Zero-Leak AI Proxy — Wire Payload & DevTools Network Proof](./docs/screenshots/2.jpg)
+![Zero-Leak AI Proxy — Wire Payload & DevTools Network Proof](./docs/screenshots/2.png)
 
 > **Verify It Yourself in DevTools:** Press `F12` → **Network** → select **`proxy`** → **Payload**. The outgoing JSON contains only `{ "sanitizedPrompt": "..." }` with bracketed placeholders — **0 bytes of raw PII**.
 
 ### 2. Local Token Vault, View Toggle & Compliance Audit
 
-![Zero-Leak AI Proxy — Local Token Vault & Raw Tokens Toggle](./docs/screenshots/3.jpg)
+![Zero-Leak AI Proxy — Local Token Vault & Raw Tokens Toggle](./docs/screenshots/3.png)
 
 - **Re-hydrated vs. Raw Tokens Toggle** ([`RehydratedPanel.tsx`](./src/components/RehydratedPanel.tsx)): Switch between the locally restored response (emerald-underlined values) and the exact tokenized string returned by Gemini (amber `[TOKEN_n]` badges).
 - **Local Token Vault** ([`NetworkProofPanel.tsx`](./src/components/NetworkProofPanel.tsx)): Live `TOKEN | TYPE | LOCAL VALUE` table with hover-to-reveal masking so you can audit what stays in browser memory vs. what crosses the wire.
