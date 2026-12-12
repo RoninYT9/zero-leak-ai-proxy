@@ -1,10 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b;
+  --background: #07080b;
   --foreground: #f4f4f5;
-  --surface: #111113;
-  --well: #0c0c0e;
 }
 
 @theme inline {
@@ -20,14 +18,36 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Subtle architectural dot-grid canvas */
-.bg-dot-grid {
-  background-color: #09090b;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 20px 20px;
+/* Architectural light-beam backdrop animation */
+@keyframes light-shaft-drift {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(5%, 4%, 0) scale(1.06) rotate(2deg);
+  }
 }
 
-/* Minimal monochrome console scrollbars */
+@keyframes cool-depth-drift {
+  0% {
+    transform: translate3d(4%, 3%, 0) scale(1.03);
+  }
+  100% {
+    transform: translate3d(-5%, -4%, 0) scale(0.97);
+  }
+}
+
+.animate-light-shaft {
+  animation: light-shaft-drift 25s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-cool-depth {
+  animation: cool-depth-drift 25s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Minimal translucent scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -38,10 +58,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.28);
-  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.45);
+  background: rgba(255, 255, 255, 0.28);
 }

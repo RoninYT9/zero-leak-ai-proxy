@@ -39,17 +39,17 @@ export default function RawInputPanel({
   return (
     <section
       aria-label="Raw Input"
-      className="flex flex-col h-full min-h-0 bg-[#111113] overflow-hidden"
+      className="flex flex-col h-full min-h-0 bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-150 rounded-3xl border border-white/[0.18] shadow-[0_24px_60px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.4),inset_0_-1px_1px_rgba(255,255,255,0.12),inset_1px_0_1px_rgba(255,255,255,0.15)] overflow-hidden"
     >
       {/* Flush Panel Header */}
-      <div className="h-10 flex items-center justify-between gap-2 px-3.5 border-b border-zinc-800/80 bg-[#111113] shrink-0">
+      <div className="h-11 flex items-center justify-between gap-2 px-5 border-b border-white/[0.1] bg-transparent shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Lock className="w-3.5 h-3.5 text-zinc-400 shrink-0" aria-hidden="true" />
-          <h2 className="text-[11px] font-medium uppercase tracking-wider text-zinc-400 truncate">
+          <Lock className="w-3.5 h-3.5 text-zinc-300 shrink-0" aria-hidden="true" />
+          <h2 className="text-[11px] font-medium uppercase tracking-wider text-zinc-300 truncate">
             01 / Raw Input
           </h2>
         </div>
-        <span className="inline-flex items-center rounded-md border border-zinc-800/80 bg-[#0c0c0e] px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400 shrink-0">
+        <span className="inline-flex items-center rounded-full border border-white/[0.14] bg-black/25 px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-zinc-300 shrink-0">
           Local Only
         </span>
       </div>
@@ -57,13 +57,13 @@ export default function RawInputPanel({
       {/* Form & Recessed Input Well */}
       <form
         onSubmit={handleFormSubmit}
-        className="flex flex-col flex-1 min-h-0 p-3.5 gap-3"
+        className="flex flex-col flex-1 min-h-0 p-4 gap-3.5"
       >
         <div
-          className={`flex-1 min-h-0 flex flex-col rounded-md bg-[#0c0c0e] border transition-colors ${
+          className={`flex-1 min-h-0 flex flex-col rounded-2xl bg-black/25 border transition-colors ${
             isFocused
-              ? "border-zinc-600"
-              : "border-zinc-800/80 hover:border-zinc-700"
+              ? "border-white/30"
+              : "border-white/[0.08] hover:border-white/15"
           }`}
         >
           <label htmlFor="raw-prompt-input" className="sr-only">
@@ -118,11 +118,11 @@ export default function RawInputPanel({
           )}
         </div>
 
-        {/* Full-Width High-Contrast Primary CTA */}
+        {/* Full-Width Frosted-White Pill Primary CTA */}
         <button
           type="submit"
           disabled={!value.trim() || isLoading}
-          className="w-full h-10 shrink-0 inline-flex items-center justify-center gap-2 rounded-md bg-zinc-100 px-4 text-xs font-semibold text-zinc-950 shadow-sm transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+          className="w-full h-10 shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-white/90 px-5 text-xs font-semibold text-zinc-950 shadow-[0_0_25px_rgba(255,255,255,0.25)] transition-all hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
         >
           {isLoading ? (
             <>

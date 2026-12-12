@@ -190,13 +190,13 @@ export default function RehydratedPanel({
   return (
     <section
       aria-label="AI Response"
-      className="flex flex-col h-full min-h-0 bg-[#111113] overflow-hidden"
+      className="flex flex-col h-full min-h-0 bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-150 rounded-3xl border border-white/[0.18] shadow-[0_24px_60px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.4),inset_0_-1px_1px_rgba(255,255,255,0.12),inset_1px_0_1px_rgba(255,255,255,0.15)] overflow-hidden"
     >
       {/* Flush Panel Header */}
-      <div className="h-10 flex items-center justify-between gap-2 px-3.5 border-b border-zinc-800/80 bg-[#111113] shrink-0">
+      <div className="h-11 flex items-center justify-between gap-2 px-5 border-b border-white/[0.1] bg-transparent shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Sparkles className="w-3.5 h-3.5 text-zinc-400 shrink-0" aria-hidden="true" />
-          <h2 className="text-[11px] font-medium uppercase tracking-wider text-zinc-400 truncate">
+          <Sparkles className="w-3.5 h-3.5 text-zinc-300 shrink-0" aria-hidden="true" />
+          <h2 className="text-[11px] font-medium uppercase tracking-wider text-zinc-300 truncate">
             03 / AI Response
           </h2>
         </div>
@@ -206,15 +206,15 @@ export default function RehydratedPanel({
           <div
             role="group"
             aria-label="Response view mode"
-            className="inline-flex items-center rounded-md bg-[#0c0c0e] border border-zinc-800/80 p-0.5 text-[11px]"
+            className="inline-flex items-center rounded-full bg-black/25 border border-white/[0.12] p-0.5 text-[11px]"
           >
             <button
               type="button"
               onClick={() => onViewModeChange("rehydrated")}
-              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium transition-colors cursor-pointer ${
                 viewMode === "rehydrated"
-                  ? "bg-zinc-800 text-emerald-400"
-                  : "text-zinc-500 hover:text-zinc-300"
+                  ? "bg-white/15 text-emerald-400"
+                  : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               <Eye className="w-3 h-3" aria-hidden="true" />
@@ -223,10 +223,10 @@ export default function RehydratedPanel({
             <button
               type="button"
               onClick={() => onViewModeChange("raw")}
-              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium transition-colors cursor-pointer ${
                 viewMode === "raw"
-                  ? "bg-zinc-800 text-amber-300"
-                  : "text-zinc-500 hover:text-zinc-300"
+                  ? "bg-white/15 text-amber-300"
+                  : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               <EyeOff className="w-3 h-3" aria-hidden="true" />
@@ -240,7 +240,7 @@ export default function RehydratedPanel({
             disabled={!sanitizedResponse}
             aria-label="Copy AI response"
             title="Copy AI response"
-            className="inline-flex items-center justify-center rounded-md border border-zinc-800/80 bg-[#0c0c0e] p-1 text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-500 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex items-center justify-center rounded-full border border-white/[0.14] bg-black/25 p-1.5 text-zinc-300 transition-colors hover:border-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {copied ? (
               <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
@@ -252,35 +252,35 @@ export default function RehydratedPanel({
       </div>
 
       {/* Response Body */}
-      <div className="flex-1 min-h-0 flex flex-col p-3.5">
+      <div className="flex-1 min-h-0 flex flex-col p-4">
         {error && (
           <div
             role="alert"
-            className="mb-3 flex items-start gap-2 rounded-md bg-rose-500/10 border border-rose-500/25 p-3 text-xs text-rose-400 shrink-0"
+            className="mb-3 flex items-start gap-2 rounded-2xl bg-rose-500/15 border border-rose-500/30 p-3 text-xs text-rose-300 shrink-0"
           >
             <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-0.5">
-              <p className="font-medium text-rose-300">Proxy Request Failed</p>
-              <p className="text-rose-400/90 leading-relaxed">{error}</p>
+              <p className="font-medium text-rose-200">Proxy Request Failed</p>
+              <p className="text-rose-300/90 leading-relaxed">{error}</p>
             </div>
           </div>
         )}
 
         {isLoading ? (
-          <div className="flex-1 flex flex-col items-center justify-center gap-2.5 rounded-md bg-[#0c0c0e] border border-zinc-800/80 p-6 text-center">
-            <Loader2 className="w-4 h-4 text-zinc-400 animate-spin" aria-hidden="true" />
+          <div className="flex-1 flex flex-col items-center justify-center gap-2.5 rounded-2xl bg-black/25 border border-white/[0.08] p-6 text-center">
+            <Loader2 className="w-4 h-4 text-zinc-300 animate-spin" aria-hidden="true" />
             <div className="space-y-1">
               <p className="text-xs font-medium text-zinc-200">
                 Awaiting sanitized response...
               </p>
-              <p className="text-[11px] font-mono text-zinc-500">
+              <p className="text-[11px] font-mono text-zinc-400">
                 Only placeholder tokens left this browser.
               </p>
             </div>
           </div>
         ) : sanitizedResponse ? (
           <div className="flex-1 min-h-0 flex flex-col gap-2.5">
-            <div className="flex-1 min-h-0 rounded-md bg-[#0c0c0e] border border-zinc-800/80 p-3.5 overflow-auto">
+            <div className="flex-1 min-h-0 rounded-2xl bg-black/25 border border-white/[0.08] p-4 overflow-auto">
               {renderResponseContent()}
             </div>
             <div className="flex items-center justify-between text-[11px] font-mono px-0.5 shrink-0">
