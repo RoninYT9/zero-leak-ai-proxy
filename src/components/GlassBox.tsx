@@ -1,14 +1,40 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, ShieldCheck } from "lucide-react";
+import {
+  CreditCard,
+  Download,
+  FileText,
+  KeyRound,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
 import { redact } from "@/lib/redactor";
 import { SAMPLE_PRESETS, type SamplePreset } from "@/lib/presets";
 import RawInputPanel from "@/components/RawInputPanel";
-import NetworkProofPanel from "@/components/NetworkProofPanel";
+import NetworkProofPanel, {
+  type ProxyRequestStatus,
+} from "@/components/NetworkProofPanel";
 import RehydratedPanel, {
   type ResponseViewMode,
 } from "@/components/RehydratedPanel";
+
+function stripLeadingEmoji(label: string): string {
+  return label.replace(/^[^\p{L}\p{N}]+/u, "").trim();
+}
+
+function PresetIcon({ id }: { id: string }) {
+  switch (id) {
+    case "leaked-api-keys":
+      return <KeyRound className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />;
+    case "hr-offer-ssn":
+      return <FileText className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />;
+    case "bank-card-dispute":
+      return <CreditCard className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />;
+    default:
+      return <Terminal className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />;
+  }
+}
 
 export default function GlassBox() {
   const [rawInput, setRawInput] = useState("");
@@ -22,6 +48,22 @@ export default function GlassBox() {
 
   const redaction = useMemo(() => redact(rawInput), [rawInput]);
   const entitiesMaskedCount = redaction.entities.length;
+
+  const { rawBytes, wireBytes } = useMemo(() => {
+    const encoder = new TextEncoder();
+    return {
+      rawBytes: encoder.encode(rawInput).length,
+      wireBytes: encoder.encode(redaction.sanitizedText).length,
+    };
+  }, [rawInput, redaction.sanitizedText]);
+
+  const requestStatus: ProxyRequestStatus = isLoading
+    ? "loading"
+    : error
+      ? "error"
+      : sanitizedResponse !== null
+        ? "success"
+        : "idle";
 
   const handleInputChange = (nextValue: string) => {
     setRawInput(nextValue);
@@ -107,101 +149,107 @@ export default function GlassBox() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
-        {/* Top Header Bar */}
-        <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 rounded-xl bg-slate-900/70 backdrop-blur-md border border-slate-800/90 ring-1 ring-white/10 px-4 py-3.5">
-          {/* Left: Brand */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
-              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-base font-semibold tracking-tight text-slate-100">
-                Zero-Leak AI Proxy
-              </h1>
-              <p className="text-xs text-slate-400">
-                Client-Side PII Firewall
-              </p>
-            </div>
-          </div>
-
-          {/* Center/Right: Live Privacy Metrics Bar */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-medium text-emerald-400">
-              <span
-                className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
-                aria-hidden="true"
-              />
-              Shield Active
-            </span>
-
-            <span className="inline-flex items-center rounded-full bg-slate-950/70 border border-slate-800 px-3 py-1 text-xs font-mono text-slate-300 tabular-nums">
-              {entitiesMaskedCount}{" "}
-              {entitiesMaskedCount === 1 ? "Entity" : "Entities"} Masked
-            </span>
-
-            <span className="inline-flex items-center rounded-full bg-slate-950/70 border border-slate-800 px-3 py-1 text-xs font-mono text-emerald-400 tabular-nums">
-              0 Bytes Raw PII Sent
-            </span>
-
-            <button
-              type="button"
-              onClick={handleExportAudit}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/70 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              Export Audit JSON
-            </button>
-          </div>
-        </header>
-
-        {/* Sample Presets Bar */}
-        <div className="flex flex-wrap items-center gap-2 px-1">
-          <span className="text-xs font-medium text-slate-400 mr-1">
-            Try a Sample:
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-dot-grid text-zinc-100 flex flex-col">
+      {/* Shared Top Toolbar (h-12 = 48px) */}
+      <header className="h-12 border-b border-zinc-800 bg-[#111113] px-4 flex items-center justify-between gap-4 shrink-0">
+        {/* Left: Brand */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <ShieldCheck className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+          <h1 className="text-sm font-medium tracking-tight text-zinc-100 truncate">
+            Zero-Leak AI Proxy
+          </h1>
+          <span className="hidden sm:inline-block text-zinc-700" aria-hidden="true">
+            /
           </span>
-          {SAMPLE_PRESETS.map((preset) => {
-            const isActive = activePresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => handleSelectPreset(preset)}
-                className={`inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium transition-all cursor-pointer border ${
-                  isActive
-                    ? "bg-slate-800 border-slate-600 text-slate-100 ring-1 ring-white/10"
-                    : "bg-slate-900/70 border-slate-800/90 text-slate-300 hover:border-slate-700 hover:text-slate-100"
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
+          <span className="hidden sm:inline-block text-xs text-zinc-500 font-mono truncate">
+            client-pii-firewall
+          </span>
         </div>
 
-        {/* Main 3-Column "Glass Box" Grid */}
-        <main className="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1 items-stretch">
-          <RawInputPanel
-            value={rawInput}
-            onChange={handleInputChange}
-            entities={redaction.entities}
-            isLoading={isLoading}
-            onSubmit={handleSend}
-          />
+        {/* Right: Telemetry & Audit Export */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden xl:flex items-center gap-2 rounded-md border border-zinc-800/80 bg-[#0c0c0e] px-2.5 py-1 text-[11px] font-mono tabular-nums text-zinc-400">
+            <span>Raw: {rawBytes} B</span>
+            <span className="text-zinc-600" aria-hidden="true">&rarr;</span>
+            <span>Wire: {wireBytes} B</span>
+            <span className="text-zinc-700" aria-hidden="true">&middot;</span>
+            <span className="text-emerald-400">0B PII</span>
+          </div>
 
-          <NetworkProofPanel sanitizedPrompt={redaction.sanitizedText} />
+          <div className="hidden md:flex items-center gap-2 rounded-md border border-zinc-800/80 bg-[#0c0c0e] px-2.5 py-1 text-[11px] font-mono tabular-nums">
+            <span className="text-zinc-300">
+              {entitiesMaskedCount} MASKED
+            </span>
+            <span className="text-zinc-700" aria-hidden="true">
+              |
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-emerald-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              0B PII LEAKED
+            </span>
+          </div>
 
-          <RehydratedPanel
-            sanitizedResponse={sanitizedResponse}
-            tokenToValue={redaction.tokenToValue}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            isLoading={isLoading}
-            error={error}
-          />
-        </main>
+          <button
+            type="button"
+            onClick={handleExportAudit}
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800/80 bg-[#0c0c0e] px-2.5 py-1 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-500 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+            <span>Export Audit</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Preset Command Strip (h-10 = 40px) */}
+      <div className="min-h-10 lg:h-10 border-b border-zinc-800 bg-[#09090b] px-4 py-1.5 lg:py-0 flex flex-wrap items-center gap-2 shrink-0">
+        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mr-1">
+          Presets:
+        </span>
+        {SAMPLE_PRESETS.map((preset) => {
+          const isActive = activePresetId === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => handleSelectPreset(preset)}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border ${
+                isActive
+                  ? "bg-zinc-800 border-zinc-700 text-zinc-100"
+                  : "bg-[#111113] border-zinc-800/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+              }`}
+            >
+              <PresetIcon id={preset.id} />
+              <span>{stripLeadingEmoji(preset.label)}</span>
+            </button>
+          );
+        })}
       </div>
+
+      {/* Full-Bleed 3-Pane Split Workbench (48px + 40px = 88px) */}
+      <main className="flex-1 lg:h-[calc(100vh-88px)] grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-zinc-800 overflow-hidden">
+        <RawInputPanel
+          value={rawInput}
+          onChange={handleInputChange}
+          entities={redaction.entities}
+          isLoading={isLoading}
+          onSubmit={handleSend}
+        />
+
+        <NetworkProofPanel
+          sanitizedPrompt={redaction.sanitizedText}
+          entities={redaction.entities}
+          requestStatus={requestStatus}
+        />
+
+        <RehydratedPanel
+          sanitizedResponse={sanitizedResponse}
+          tokenToValue={redaction.tokenToValue}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          isLoading={isLoading}
+          error={error}
+        />
+      </main>
     </div>
   );
 }
